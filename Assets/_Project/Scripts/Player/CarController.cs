@@ -1,21 +1,74 @@
+
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody))]
 public class CarController : MonoBehaviour
 {
-    public float speed = 10.0f;
-    public float rotationSpeed = 100.0f;
+    public float acceleration = 35f;
+    public float maxSpeed = 25f;
+    public float steering = 100f;
 
-    void Start()
+    private Rigidbody rb;
+    private bool hand_brake = false;
+    private bool nitro = false;
+    private bool resetRequested = false;
+    private float brakeDeceleration = 20.0f;
+
+    void Awake()
     {
-        
+        rb = GetComponent<Rigidbody>();
+        rb.linearDamping = 1.2f;
     }
 
     void Update()
     {
-        float acceleration = Input.GetAxis("Vertical");
-        float steering = Input.GetAxis("Horizontal");
+        hand_brake = Input.GetKey(KeyCode.Space);
+        nitro = Input.GetKey(KeyCode.LeftShift);
+        
+        if (Input.GetKeyDown(KeyCode.R))
+            resetRequested = true;
+    }
 
-        transform.Translate( Vector3.forward * acceleration * speed * Time.deltaTime );
-        transform.Rotate( Vector3.up * steering * rotationSpeed * Time.deltaTime );
+    void FixedUpdate()
+    {
+        if (resetRequested)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+            rb.position = Vector3.zero;
+            rb.rotation = Quaternion.identity;
+            resetRequested = false;
+        }
+
+
+        float move = Input.GetAxis("Vertical");
+        float turn = Input.GetAxis("Horizontal");
+
+
+        float new_acceleration = acceleration;
+        if (nitro && move > 0.0f)
+            new_acceleration *= 1.2f;
+
+        if (rb.linearVelocity.magnitude < maxSpeed)
+        {
+            rb.AddForce(transform.forward * move * new_acceleration
+                        , ForceMode.Acceleration );
+        }
+
+        if (hand_brake && rb.linearVelocity.magnitude > 0.1f)
+        {
+            Vector3 brakeForce = -rb.linearVelocity.normalized * brakeDeceleration;
+            rb.AddForce( brakeForce,
+                         ForceMode.Acceleration );
+        }
+
+        if (rb.linearVelocity.magnitude > 0.5f)
+        {
+            float rotation = turn * steering * Time.fixedDeltaTime;
+
+            rb.MoveRotation(
+                rb.rotation * Quaternion.Euler(0, rotation, 0)
+            );
+        }
     }
 }
