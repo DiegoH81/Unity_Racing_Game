@@ -7,6 +7,8 @@ public class CarController : MonoBehaviour
     public float acceleration = 35f;
     public float maxSpeed = 25f;
     public float steering = 100f;
+    public float lateralGrip = 5.0f;
+    public float steeringScale = 0.4f;
 
     private Rigidbody rb;
     private bool hand_brake = false;
@@ -49,12 +51,16 @@ public class CarController : MonoBehaviour
         if (nitro && move > 0.0f)
             new_acceleration *= 1.2f;
 
-        if (rb.linearVelocity.magnitude < maxSpeed)
-        {
-            rb.AddForce(transform.forward * move * new_acceleration
-                        , ForceMode.Acceleration );
-        }
+        float lateral_speed = Vector3.Dot(rb.linearVelocity, transform.right);
+        lateral_speed = -lateral_speed * lateralGrip;
+        Vector3 force = transform.right * lateral_speed;
 
+        rb.AddForce(transform.forward * move * new_acceleration, ForceMode.Acceleration );
+        rb.AddForce(force, ForceMode.Acceleration );
+
+        rb.linearVelocity = Vector3.ClampMagnitude(rb.linearVelocity, maxSpeed);
+
+        // Drift
         if (hand_brake && rb.linearVelocity.magnitude > 0.1f)
         {
             Vector3 brakeForce = -rb.linearVelocity.normalized * brakeDeceleration;
@@ -62,13 +68,13 @@ public class CarController : MonoBehaviour
                          ForceMode.Acceleration );
         }
 
-        if (rb.linearVelocity.magnitude > 0.5f)
-        {
-            float rotation = turn * steering * Time.fixedDeltaTime;
+        float normalized_velocity = Mathf.Clamp01(rb.linearVelocity.magnitude / maxSpeed);
+        float steering_factor = Mathf.Lerp(1.0f, steeringScale, normalized_velocity);
 
-            rb.MoveRotation(
-                rb.rotation * Quaternion.Euler(0, rotation, 0)
-            );
+        if (rb.linearVelocity.magnitude > 0.01f)
+        {
+            float rotation = turn * steering * steering_factor * Time.fixedDeltaTime;
+            rb.MoveRotation(rb.rotation * Quaternion.Euler(0, rotation, 0));
         }
     }
 }
