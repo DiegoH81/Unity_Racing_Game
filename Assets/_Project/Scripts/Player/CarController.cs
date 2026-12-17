@@ -4,21 +4,21 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class CarController : MonoBehaviour
 {
-    public float acceleration = 35f;
-    public float maxSpeed = 25f;
-    public float steering = 100f;
-    public float lateralGrip = 5.0f;
     public float steeringScale = 0.4f;
     public float brakeDeceleration = 20.0f;
 
     private Rigidbody rb;
     private CarInput input;
-
+    private CarMovement movement;
+    private CarSteering steering;
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
-        input = GetComponent<CarInput>();
         rb.linearDamping = 1.2f;
+
+        input = GetComponent<CarInput>();
+        movement = GetComponent<CarMovement>();
+        steering = GetComponent<CarSteering>();
     }
 
     
@@ -34,39 +34,7 @@ public class CarController : MonoBehaviour
             input.consume_reset();
         }
 
-
-        float move = input.Move;
-        float turn = input.Turn;
-
-
-        float new_acceleration = acceleration;
-        if (input.Nitro && move > 0.0f)
-            new_acceleration *= 1.2f;
-
-        float lateral_speed = Vector3.Dot(rb.linearVelocity, transform.right);
-        lateral_speed = -lateral_speed * lateralGrip;
-        Vector3 lateral_force = transform.right * lateral_speed;
-
-        rb.AddForce(transform.forward * move * new_acceleration, ForceMode.Acceleration );
-        rb.AddForce(lateral_force, ForceMode.Acceleration );
-
-        rb.linearVelocity = Vector3.ClampMagnitude(rb.linearVelocity, maxSpeed);
-
-        // Drift
-        if (input.HandBrake && rb.linearVelocity.magnitude > 0.1f)
-        {
-            Vector3 brakeForce = -rb.linearVelocity.normalized * brakeDeceleration;
-            rb.AddForce( brakeForce,
-                         ForceMode.Acceleration );
-        }
-
-        float normalized_velocity = Mathf.Clamp01(rb.linearVelocity.magnitude / maxSpeed);
-        float steering_factor = Mathf.Lerp(1.0f, steeringScale, normalized_velocity);
-
-        if (rb.linearVelocity.magnitude > 0.01f)
-        {
-            float rotation = turn * steering * steering_factor * Time.fixedDeltaTime;
-            rb.MoveRotation(rb.rotation * Quaternion.Euler(0, rotation, 0));
-        }
+        movement.Move(input.Move, input.Nitro, input.HandBrake);
+        steering.steer(input.Turn, movement.max_speed);
     }
 }
