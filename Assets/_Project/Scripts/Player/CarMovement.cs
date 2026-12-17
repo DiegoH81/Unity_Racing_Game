@@ -7,6 +7,7 @@ public class CarMovement : MonoBehaviour
     public float max_speed = 25.0f;
     public float lateral_grip = 5.0f;
     public float brake_deceleration = 20.0f;
+    public float drift_grip = 0.25f;
 
     private Rigidbody rb;
 
@@ -24,17 +25,14 @@ public class CarMovement : MonoBehaviour
         float lateral_speed = Vector3.Dot(rb.linearVelocity, transform.right);
         lateral_speed = -lateral_speed * lateral_grip;
         Vector3 lateral_force = transform.right * lateral_speed;
+        // Drift
+        if (hand_brake && rb.linearVelocity.magnitude > 0.1f)
+            lateral_force *= drift_grip;
 
         rb.AddForce(transform.forward * move * new_acceleration, ForceMode.Acceleration );
         rb.AddForce(lateral_force, ForceMode.Acceleration );
 
         rb.linearVelocity = Vector3.ClampMagnitude(rb.linearVelocity, max_speed);
 
-        // Drift
-        if (hand_brake && rb.linearVelocity.magnitude > 0.1f)
-        {
-            Vector3 brakeForce = -rb.linearVelocity.normalized * brake_deceleration;
-            rb.AddForce(brakeForce, ForceMode.Acceleration);
-        }
     }
 }

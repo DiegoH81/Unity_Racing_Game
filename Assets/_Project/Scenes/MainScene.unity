@@ -510,6 +510,9 @@ GameObject:
   - component: {fileID: 1619476281}
   - component: {fileID: 1619476285}
   - component: {fileID: 1619476286}
+  - component: {fileID: 1619476289}
+  - component: {fileID: 1619476288}
+  - component: {fileID: 1619476287}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -563,7 +566,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: c2e40fa84d53ccd428f640eac126b1fb, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -622,11 +625,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a0e0c08e694dccc46b84513708ada544, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarController
-  acceleration: 35
-  maxSpeed: 25
-  steering: 100
-  lateralGrip: 5
   steeringScale: 0.6
+  brakeDeceleration: 20
 --- !u!54 &1619476286
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -654,6 +654,49 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 80
   m_CollisionDetection: 0
+--- !u!114 &1619476287
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1619476280}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1c667d8e8c75524c8036b3581b2d44f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarInput
+--- !u!114 &1619476288
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1619476280}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4dfdf4eafe29ebe4c966c0037b292d92, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarMovement
+  acceleration: 35
+  max_speed: 25
+  lateral_grip: 5
+  brake_deceleration: 20
+  drift_grip: 0.25
+--- !u!114 &1619476289
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1619476280}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e5b6ad4618efc644afb057e3ef5299d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarSteering
+  steering: 100
+  steering_scale: 0.4
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
