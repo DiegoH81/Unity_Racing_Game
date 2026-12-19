@@ -227,7 +227,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 5, y: 1, z: 5}
+  m_LocalScale: {x: 1.5934999, y: 1, z: 5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -697,9 +697,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CarMovement
   acceleration: 35
   max_speed: 25
-  lateral_grip: 5
   brake_deceleration: 20
-  drift_grip: 0.25
+  normal_grip: 5
+  drift_grip: 0.8
+  grip_transition_speed: 5
+  current_state: 0
 --- !u!114 &1619476289
 MonoBehaviour:
   m_ObjectHideFlags: 0
