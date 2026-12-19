@@ -11,17 +11,19 @@ public class CarMovement : MonoBehaviour
 {
     public float acceleration = 35.0f;
     public float max_speed = 25.0f;
-    public float lateral_grip = 5.0f;
     public float brake_deceleration = 20.0f;
     public float normal_grip = 5.0f;
     public float drift_grip = 0.8f;
+    public float grip_transition_speed = 5.0f;
     public DrivingState current_state = DrivingState.Normal;
 
     private Rigidbody rb;
+    private float current_grip;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        current_grip = normal_grip;
     }
 
     public void Move(float move, bool nitro, bool hand_brake)
@@ -36,11 +38,14 @@ public class CarMovement : MonoBehaviour
         else
             current_state = DrivingState.Normal;
 
+        float obj_grip = (current_state == DrivingState.Drifting)? drift_grip : normal_grip;
 
-        float grip = (current_state == DrivingState.Drifting)? drift_grip : normal_grip;
+        current_grip = Mathf.Lerp(current_grip, 
+                                  obj_grip, 
+                                  grip_transition_speed * Time.fixedDeltaTime);
 
         float lateral_speed = Vector3.Dot(rb.linearVelocity, transform.right);
-        Vector3 lateral_force = transform.right * (-lateral_speed * grip);
+        Vector3 lateral_force = transform.right * (-lateral_speed * current_grip);
 
         rb.AddForce(transform.forward * move * new_acceleration, ForceMode.Acceleration );
         rb.AddForce(lateral_force, ForceMode.Acceleration );
